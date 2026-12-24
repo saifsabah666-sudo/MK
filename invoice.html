@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وصل حساب</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .invoice-container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #ddd;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 28px;
+        }
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+            background-color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-row label {
+            font-weight: bold;
+            min-width: 90px;
+            color: #2c3e50;
+        }
+        .info-row input {
+            flex: 1;
+            border: none;
+            border-bottom: 1px dotted #7f8c8d;
+            background: transparent;
+            padding: 5px;
+            font-size: 15px;
+            outline: none;
+        }
+        .info-row input:focus {
+            border-bottom: 1px solid #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #2c3e50;
+            color: #fff;
+            font-size: 16px;
+        }
+        td input {
+            width: 100%;
+            border: none;
+            text-align: center;
+            font-size: 15px;
+            padding: 4px;
+            outline: none;
+            background: transparent;
+        }
+        td input:focus {
+            background-color: #eef6fc;
+        }
+        .item-name {
+            text-align: right;
+        }
+        .row-total {
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+        .grand-total-row td {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        button:hover {
+            background-color: #34495e;
+        }
+        .btn-clear {
+            background-color: #c0392b;
+        }
+        .btn-clear:hover {
+            background-color: #e74c3c;
+        }
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .invoice-container {
+                box-shadow: none;
+                border: none;
+                width: 100%;
+                max-width: 100%;
+                padding: 10px;
+            }
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-container">
+    <div class="header">
+        <h1>وصل حساب</h1>
+    </div>
+
+    <div class="customer-info">
+        <div class="info-row">
+            <label for="customerName">السيد:</label>
+            <input type="text" id="customerName" placeholder="................................................................">
+        </div>
+        <div class="info-row">
+            <label for="customerPhone">رقم الهاتف:</label>
+            <input type="tel" id="customerPhone" placeholder="................................................................">
+        </div>
+        <div class="info-row">
+            <label for="customerAddress">عنوانه:</label>
+            <input type="text" id="customerAddress" placeholder="................................................................">
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 8%;">ت</th>
+                <th style="width: 42%;">المادة</th>
+                <th style="width: 14%;">العدد</th>
+                <th style="width: 18%;">السعر</th>
+                <th style="width: 18%;">المجموع</th>
+            </tr>
+        </thead>
+        <tbody id="invoiceBody">
+            <!-- يتم توليد 10 صفوف تلقائياً -->
+        </tbody>
+        <tfoot>
+            <tr class="grand-total-row">
+                <td colspan="4" style="text-align: left; padding-left: 20px;">المجموع الكلي:</td>
+                <td id="grandTotal">0</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="actions">
+        <button onclick="window.print()">طباعة الوصل</button>
+        <button class="btn-clear" onclick="clearForm()">مسح البيانات</button>
+    </div>
+</div>
+
+<script>
+    const tbody = document.getElementById('invoiceBody');
+
+    // إنشاء 10 صفوف من 1 إلى 10
+    for (let i = 1; i <= 10; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${i}</td>
+            <td><input type="text" class="item-name" placeholder="اسم المادة"></td>
+            <td><input type="number" class="qty" min="0" step="any" oninput="calculateTotals()"></td>
+            <td><input type="number" class="price" min="0" step="any" oninput="calculateTotals()"></td>
+            <td class="row-total">0</td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    // دالة حساب المجموع لكل صف والمجموع الكلي
+    function calculateTotals() {
+        const rows = tbody.querySelectorAll('tr');
+        let grandTotal = 0;
+
+        rows.forEach(row => {
+            const qty = parseFloat(row.querySelector('.qty').value) || 0;
+            const price = parseFloat(row.querySelector('.price').value) || 0;
+            const total = qty * price;
+
+            row.querySelector('.row-total').textContent = total.toLocaleString('en-US');
+            grandTotal += total;
+        });
+
+        document.getElementById('grandTotal').textContent = grandTotal.toLocaleString('en-US');
+    }
+
+    // دالة مسح البيانات
+    function clearForm() {
+        document.getElementById('customerName').value = '';
+        document.getElementById('customerPhone').value = '';
+        document.getElementById('customerAddress').value = '';
+        
+        const inputs = tbody.querySelectorAll('input');
+        inputs.forEach(input => input.value = '');
+        calculateTotals();
+    }
+</script>
+
+</body>
+</html>
